@@ -202,9 +202,10 @@
       <p>
         The maintenance reserve compounds: one manual maintenance operation plus up to
         <code>autovacuum_max_workers</code> autovacuum workers, each with
-        <code>autovacuum_work_mem</code>. If less than 10% of RAM remains for the OS, the verdict is
-        too much for the machine; below 20%, or when the all-connections worst case exceeds RAM, it
-        is tight.
+        <code>autovacuum_work_mem</code>. The verdict checks both loads. Normal load is too much for
+        the machine when it leaves less than 10% of RAM for the OS, and tight when it leaves less
+        than 20%. The all-connections worst case is tight when it exceeds RAM or leaves less than
+        20% for the OS. Otherwise the verdict is that it fits comfortably.
       </p>
       <p>
         <code>work_mem</code> is charged per node, not per query or connection. A three-table hash join

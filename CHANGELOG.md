@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Report a tight verdict and a low-headroom warning when the all-connections estimate leaves less than 20% of RAM for the operating system, and align the verdict and exported comments with the thresholds on the Method page
+
 ## [1.0.0] - 2026-12-29
 
 ### Added

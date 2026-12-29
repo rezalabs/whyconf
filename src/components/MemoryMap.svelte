@@ -71,15 +71,23 @@
         text: `Even with every connection busy at once, the total is ${worst}, which this machine has.`,
       };
     }
-    return budget.worstCaseExceedsRam
-      ? {
-          title: 'Fits normal load, not the worst case',
-          text: `If every connection sorts at the same moment, PostgreSQL could ask for ${worst}. A connection pooler, or fewer connections, closes that gap.`,
-        }
-      : {
-          title: 'Fits, with little to spare',
-          text: `Normal load leaves ${free} free. Fewer connections would give the system more room.`,
-        };
+    if (budget.worstCaseExceedsRam) {
+      return {
+        title: 'Fits normal load, not the worst case',
+        text: `If every connection sorts at the same moment, PostgreSQL could ask for ${worst}. A connection pooler, or fewer connections, closes that gap.`,
+      };
+    }
+    if (budget.worstCaseOsShare < 0.2) {
+      const worstFree = `${formatMemoryApprox(budget.worstCaseOsMb)} (${formatPercent(budget.worstCaseOsShare)})`;
+      return {
+        title: 'Fits normal load, with little spare in the worst case',
+        text: `Normal load leaves ${free} free, but if every connection sorts at the same moment the total is ${worst}, leaving only ${worstFree} for the system. A connection pooler, or fewer connections, gives the system more room.`,
+      };
+    }
+    return {
+      title: 'Fits, with little to spare',
+      text: `Normal load leaves ${free} free. Fewer connections would give the system more room.`,
+    };
   });
 </script>
 

@@ -134,4 +134,18 @@ describe('output invariants', () => {
     ]);
     expect(groups.map((group) => group.level)).toEqual(['startup', 'memory', 'note']);
   });
+
+  it('exports a low-headroom warning when the worst case fits narrowly', () => {
+    const low = computeConfiguration(
+      { ...INPUT, ramMb: 8_192, cpus: 4, connections: 21, workload: 'web' },
+      { today: TODAY },
+    );
+    const { text: exported } = buildConfiguration(low, {
+      format: 'conf',
+      includeWarnings: true,
+    });
+    expect(exported).toContain('# WARNING (memory risk)');
+    expect(exported).toContain('64MB (1%)');
+    expect(exported).toContain('20% headroom target');
+  });
 });

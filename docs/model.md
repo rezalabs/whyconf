@@ -90,8 +90,9 @@ Source: PostgreSQL 19 documentation, Connections and Authentication, `max_connec
 | Maintenance and autovacuum     | `maintenance_work_mem + autovacuum_work_mem * autovacuum_max_workers` |
 | Free for the OS and page cache | `RAM - the three components above`                                    |
 | Worst case at all connections  | `shared_buffers + work_mem * connections * 3 + maintenance reserve`   |
+| Worst-case free for the OS     | `RAM - the worst case`                                                |
 
-Verdict: `over` when less than 10% of RAM remains for the OS, `tight` when less than 20% remains or the all-connections worst case exceeds RAM, and `ok` otherwise.
+Verdict: checks both loads. `over` when normal load leaves less than 10% of RAM for the OS; `tight` when normal load leaves less than 20%, or when the all-connections worst case exceeds RAM or leaves less than 20% of RAM for the OS; `ok` otherwise.
 
 Reason: the sustained assumption models a busy server where a quarter of connections run one sort or hash with three nodes each. Reporting the all-connections worst case separately avoids two opposite errors: pretending every connection peaks at once, and pretending none does.
 
@@ -189,7 +190,7 @@ Source: PostgreSQL release notes for 14, 15, 17, 18, and 19; documentation pages
 Each warning exists because the value it describes can stop the server, exhaust memory, or surprise an operator:
 
 - Startup risk: LZ4 or `io_uring` unavailable in the build; container limits blocking `io_uring`.
-- Memory risk: the all-connections worst case exceeding RAM; `work_mem` forced to its floor; less than 10% left for the OS.
+- Memory risk: the all-connections worst case exceeding RAM or leaving less than 20% for the OS; `work_mem` forced to its floor; normal load leaving less than 20% for the OS.
 - Notes: end-of-life releases, hosts below 1GB or above 1TB, huge page guidance, the Windows maintenance cap, the autovacuum per-worker cap, high connection counts, JIT left off, I/O concurrency omitted on unsupported platforms, HDD storage for short-query workloads, an empty CPU count, databases larger than 3 times RAM.
 
 ## References

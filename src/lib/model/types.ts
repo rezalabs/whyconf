@@ -88,6 +88,8 @@ export interface MemoryBudget {
   osMb: number;
   osShare: number;
   worstCaseMb: number;
+  worstCaseOsMb: number;
+  worstCaseOsShare: number;
   worstCaseExceedsRam: boolean;
   verdict: BudgetVerdict;
 }

@@ -310,7 +310,12 @@ function buildWarnings(params: {
   if (budget.worstCaseExceedsRam) {
     warnings.push({
       level: 'memory',
-      text: `${budget.osShare >= 0.1 ? 'Expected load fits, but if' : 'If'} all ${formatNumber(connections)} connections ran a three-node sort or hash at once, work_mem alone could reach ${formatMemoryApprox(worstWorkMem)}. Lower work_mem for the busiest roles, lower max_connections, or put a transaction pooler in front.`,
+      text: `${budget.osShare >= 0.1 ? 'Expected load fits, but if' : 'If'} all ${formatNumber(connections)} connections ran a three-node sort or hash at once, work_mem alone could reach ${formatMemoryApprox(worstWorkMem)}. The all-connections total would reach ${formatMemoryApprox(budget.worstCaseMb)}, exceeding RAM by ${formatMemoryApprox(budget.worstCaseMb - budget.totalMb)}. Lower work_mem for the busiest roles, lower max_connections, or put a transaction pooler in front.`,
+    });
+  } else if (budget.worstCaseOsShare < 0.2) {
+    warnings.push({
+      level: 'memory',
+      text: `${budget.osShare >= 0.1 ? 'Expected load fits, but if' : 'If'} all ${formatNumber(connections)} connections ran a three-node sort or hash at once, work_mem alone could reach ${formatMemoryApprox(worstWorkMem)}. The all-connections total would reach ${formatMemoryApprox(budget.worstCaseMb)}, leaving only ${formatMemoryApprox(budget.worstCaseOsMb)} (${formatPercent(budget.worstCaseOsShare)}) for the operating system, below the 20% headroom target. Lower work_mem for the busiest roles, lower max_connections, or put a transaction pooler in front.`,
     });
   } else if (workMemAdjusted < WORK_MEM_FLOOR_MB) {
     warnings.push({
@@ -322,7 +327,12 @@ function buildWarnings(params: {
   if (budget.osShare < 0.1) {
     warnings.push({
       level: 'memory',
-      text: `Shared buffers, the sustained work_mem budget, and maintenance memory leave ${formatMemoryApprox(budget.osMb)} (${formatPercent(budget.osShare)}) for the operating system. Lower maintenance_work_mem or work_mem, or add RAM.`,
+      text: `Shared buffers, the sustained work_mem budget, and maintenance memory leave ${formatMemoryApprox(budget.osMb)} (${formatPercent(budget.osShare)}) for the operating system, below the 10% floor. Lower maintenance_work_mem or work_mem, or add RAM.`,
+    });
+  } else if (budget.osShare < 0.2) {
+    warnings.push({
+      level: 'memory',
+      text: `Normal load leaves ${formatMemoryApprox(budget.osMb)} (${formatPercent(budget.osShare)}) for the operating system, below the 20% headroom target. Lower maintenance_work_mem or work_mem, or add RAM.`,
     });
   }
 
@@ -460,8 +470,15 @@ export function computeConfiguration(
   const osShare = input.ramMb > 0 ? osMb / input.ramMb : 0;
   const worstCaseMb =
     sharedBuffers + workMem.value * connections.value * NODE_FACTOR + maintenanceReserve;
+  const worstCaseOsMb = Math.max(0, input.ramMb - worstCaseMb);
+  const worstCaseOsShare = input.ramMb > 0 ? worstCaseOsMb / input.ramMb : 0;
   const worstCaseExceedsRam = worstCaseMb > input.ramMb;
-  const verdict = osShare < 0.1 ? 'over' : osShare < 0.2 || worstCaseExceedsRam ? 'tight' : 'ok';
+  const verdict =
+    osShare < 0.1
+      ? 'over'
+      : osShare < 0.2 || worstCaseExceedsRam || worstCaseOsShare < 0.2
+        ? 'tight'
+        : 'ok';
 
   const budget: MemoryBudget = {
     totalMb: input.ramMb,
@@ -475,6 +492,8 @@ export function computeConfiguration(
     osMb,
     osShare,
     worstCaseMb,
+    worstCaseOsMb,
+    worstCaseOsShare,
     worstCaseExceedsRam,
     verdict,
   };

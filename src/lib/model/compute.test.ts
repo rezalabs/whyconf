@@ -156,6 +156,28 @@ describe('memory budget', () => {
     expect(warning?.text).toContain('work_mem alone could reach');
     expect(warning?.text).toContain('transaction pooler');
   });
+
+  it('reports tight and warns when the worst case leaves little headroom', () => {
+    const result = compute({ ramMb: 8_192, connections: 21, workload: 'web', cpus: 4 });
+    expect(result.budget.worstCaseMb).toBe(8_128);
+    expect(result.budget.worstCaseExceedsRam).toBe(false);
+    expect(result.budget.worstCaseOsMb).toBe(64);
+    expect(result.budget.worstCaseOsShare).toBeCloseTo(64 / 8_192, 4);
+    expect(result.budget.verdict).toBe('tight');
+    const warning = result.warnings.find(
+      (item) => item.level === 'memory' && item.text.includes('21 connections'),
+    );
+    expect(warning?.text).toContain('64MB (1%)');
+    expect(warning?.text).toContain('20% headroom target');
+  });
+
+  it('keeps the worst case tight when it slightly exceeds RAM', () => {
+    const result = compute({ ramMb: 8_192, connections: 22, workload: 'web', cpus: 4 });
+    expect(result.budget.worstCaseMb).toBe(8_320);
+    expect(result.budget.worstCaseExceedsRam).toBe(true);
+    expect(result.budget.verdict).toBe('tight');
+    expect(result.warnings.some((item) => item.level === 'memory')).toBe(true);
+  });
 });
 
 describe('version features', () => {
