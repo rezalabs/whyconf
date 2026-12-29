@@ -12,17 +12,22 @@ export function routeFromPath(pathname: string, base = BASE): Route {
 }
 
 const routeFromLocation = (): Route => routeFromPath(window.location.pathname);
+const initialRoute = routeFromLocation();
 
-export const route = writable<Route>(routeFromLocation());
+export const route = writable<Route>(initialRoute);
 
 /**
  * The form's current query string, including the leading "?". Kept outside the
- * form component so the entered server survives a visit to another page.
+ * form component and in the Method URL so the entered server survives a visit
+ * to another page, a reload, and the Configure link.
  */
-export const tuneSearch = writable(routeFromLocation() === 'tune' ? window.location.search : '');
+export const tuneSearch = writable(
+  initialRoute === 'tune' || initialRoute === 'method' ? window.location.search : '',
+);
 
 export function pathFor(target: 'tune' | 'method', search = ''): string {
-  return target === 'method' ? `${BASE}/method` : `${BASE}/${search}`;
+  if (target === 'method') return `${BASE}/method${search}`;
+  return `${BASE}/${search}`;
 }
 
 /** Writes the form's query to the address bar without adding a history entry. */
@@ -61,7 +66,13 @@ export function followLink(event: MouseEvent, target: 'tune' | 'method'): void {
 }
 
 export function startRouter(): () => void {
-  const onPopState = () => route.set(routeFromLocation());
+  const onPopState = () => {
+    const next = routeFromLocation();
+    route.set(next);
+    if (next !== 'missing') {
+      tuneSearch.set(window.location.search);
+    }
+  };
   window.addEventListener('popstate', onPopState);
   route.set(routeFromLocation());
   return () => window.removeEventListener('popstate', onPopState);

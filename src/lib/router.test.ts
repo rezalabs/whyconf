@@ -1,6 +1,6 @@
 import { get } from 'svelte/store';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { navigate, route, routeFromPath, tuneSearch } from './router';
+import { navigate, pathFor, route, routeFromPath, tuneSearch } from './router';
 
 describe('routes', () => {
   it('matches pages inside the base path only', () => {
@@ -31,5 +31,22 @@ describe('navigation', () => {
     window.history.replaceState({}, '', '/?ram=8');
     navigate('tune');
     expect(window.location.search).toBe('?ram=8');
+  });
+
+  it('keeps the setup on the Method URL and on the Configure link', () => {
+    tuneSearch.set('?ram=8');
+    expect(pathFor('method', '?ram=8')).toBe('/method?ram=8');
+    expect(pathFor('tune', '?ram=8')).toBe('/?ram=8');
+    navigate('method');
+    expect(window.location.pathname).toBe('/method');
+    expect(window.location.search).toBe('?ram=8');
+  });
+
+  it('reads the setup from a reloaded Method URL', async () => {
+    window.history.replaceState({}, '', '/method?ram=8&version=18');
+    vi.resetModules();
+    const fresh = await import('./router');
+    expect(get(fresh.tuneSearch)).toBe('?ram=8&version=18');
+    expect(fresh.pathFor('tune', get(fresh.tuneSearch))).toBe('/?ram=8&version=18');
   });
 });
