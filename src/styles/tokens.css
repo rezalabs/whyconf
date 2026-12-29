@@ -1,0 +1,94 @@
+/* Design tokens. Values are chosen for the two themes, not inverted. */
+/* The palette follows a printed configuration listing: white paper with pale
+   green reading bands, near-black print, and notes added in blue pen. */
+
+:root {
+  --font-body: 'Atkinson Hyperlegible Next Variable', 'Helvetica Neue', Arial, sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono Variable', ui-monospace, Menlo, Consolas, monospace;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.4;
+  --leading-body: 1.55;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  --radius: 3px;
+
+  --dur-fast: 120ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  --page-max: 78rem;
+  --gutter: clamp(1rem, 3.2vw, 2.5rem);
+
+  --color-paper: #ffffff;
+  --color-band: #e6f0e3;
+  --color-ink: #16211c;
+  --color-ink-soft: #435149;
+  --color-rule: #bccbbd;
+  --color-control: #65766b;
+  --color-accent: #1d3bb8;
+  --color-accent-strong: #132a88;
+  --color-accent-ink: #ffffff;
+  --color-ok: #1b6236;
+  --color-warn: #7c4600;
+  --color-danger: #a3211b;
+
+  --map-sb: #1d3bb8;
+  --map-maint: #8a4a2b;
+  --map-work: #e3a510;
+  --map-os: #cddfc9;
+  --map-over: #cf2f26;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --color-paper: #101713;
+  --color-band: #18231c;
+  --color-ink: #e6eee7;
+  --color-ink-soft: #afbdb3;
+  --color-rule: #35443a;
+  --color-control: #7f9185;
+  --color-accent: #a9b8ff;
+  --color-accent-strong: #cdd6ff;
+  --color-accent-ink: #0e1433;
+  --color-ok: #8fd3a1;
+  --color-warn: #efbf6a;
+  --color-danger: #ff9b90;
+
+  --map-sb: #7d92ff;
+  --map-maint: #c98058;
+  --map-work: #ebbd45;
+  --map-os: #2c3d31;
+  --map-over: #ff7468;
+
+  color-scheme: dark;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --color-ink-soft: #26312b;
+    --color-rule: #65766b;
+    --color-control: #35443a;
+  }
+  :root[data-theme='dark'] {
+    --color-ink-soft: #d6e0d8;
+    --color-rule: #7f9185;
+    --color-control: #b5c4b9;
+  }
+}

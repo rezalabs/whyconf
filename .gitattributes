@@ -1,0 +1,4 @@
+* text=auto eol=lf
+
+# Binary formats: no line-ending conversion, no text diff, no line merge.
+*.png binary
