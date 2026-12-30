@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-30
+
 ### Fixed
 
 - Report a tight verdict and a low-headroom warning when the all-connections estimate leaves less than 20% of RAM for the operating system, and align the verdict and exported comments with the thresholds on the Method page
@@ -29,5 +31,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Switch between a light and a dark theme that follows the system preference, with a high-contrast variant
 - Run entirely in the browser, with no backend, analytics, or account
 
-[Unreleased]: https://github.com/rezalabs/whyconf/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/rezalabs/whyconf/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/rezalabs/whyconf/tree/v1.0.1
 [1.0.0]: https://github.com/rezalabs/whyconf/tree/v1.0.0
